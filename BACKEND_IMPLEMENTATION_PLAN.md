@@ -137,8 +137,15 @@ curl -X POST http://localhost:8080/api/users/upload-document \
   -F "documentType=DRIVING_LICENSE"
 ```
 
-**Phase Status:** ⬜ NOT STARTED  
-**Cursor Validation Notes:** (Cursor will add notes here)
+**Phase Status:** ✅ COMPLETED  
+**Cursor Validation Notes:** 
+- **Registration & Auth:** ✅ Registration endpoint successfully creates the user, and login returns the expected JWT and refresh tokens.
+- **Duplicate Registration:** ⚠️ Partial success: Duplicate email registration returns an error with the string "409 CONFLICT", but the actual HTTP status code returned by the `GlobalExceptionHandler` is `500 Internal Server Error`.
+- **Authorization:** ✅ Role-based `@PreAuthorize` tags are functioning correctly.
+- **Document Upload:** ✅ Upload endpoint works and saves the file with UUID naming, tracking its status as `PENDING`. 
+- **Deviation Note:** The upload endpoint expects the multipart parameter to be named `file` rather than `document` (as outlined in the test checklist). The `RegisterRequest` DTO also strictly requires `firstName`, which wasn't in the original checklist payload.
+
+
 
 ---
 
