@@ -1,6 +1,7 @@
 
 package com.wheeler.config;
 
+import com.wheeler.security.RateLimitFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -38,6 +39,9 @@ public class SecurityConfig {
     @Autowired
     private JwtFilte jwtFilter;
 
+    @Autowired
+    private RateLimitFilter rateLimitFilter;
+
     @Value("${frontend.url}")
     private String frontendUrl;
 
@@ -49,13 +53,15 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/auth/**", "/actuator/health", "/login", "/register")
+                        .requestMatchers("/api/auth/**", "/actuator/health", "/login", "/register",
+                                "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/api-docs/**")
                         .permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
 
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(rateLimitFilter, JwtFilte.class)
                 .build();
     }
 
