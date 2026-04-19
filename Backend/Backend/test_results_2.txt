@@ -1,0 +1,44 @@
+---
+API: POST /api/auth/register (Customer)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQ1VTVE9NRVIiLCJzdWIiOiJjdXN0b21lcjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNCwiZXhwIjoxNzc2NzM0NjE0fQ.JbrFiTRhw4tgVcmfENLLn1Zrg7dkQPpDJmYq05hcqM9f5vkhoCUezjkM0lmr1UnU","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNCwiZXhwIjoxNzc3MjMxNDE0fQ.m2XV3WAcvRNoHQWP6y39ZWfI72DH3Ww4-vf5PBF9-2OuW73NUfs9agET_dquK6wW","email":"customer8748@sarisa.com","firstName":"John","role":"CUSTOMER","userId":6}
+HTTP_CODE:201
+---
+API: POST /api/auth/login (Customer)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQ1VTVE9NRVIiLCJzdWIiOiJjdXN0b21lcjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNSwiZXhwIjoxNzc2NzM0NjE1fQ.pu0y5r6IWiz6sjG_l4mHgcW3HQ-xeKEEK9k_dPZgYr0-XnxW0WqfN_Lrt09MCwvV","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNSwiZXhwIjoxNzc3MjMxNDE1fQ.jP9PHJSy_5_YHw1m0VA0nWzFaD1cyxFkukLszGmR3-KsuMAb9tIIOLLyv_uGqqDx","email":"customer8748@sarisa.com","firstName":"John","role":"CUSTOMER","userId":6}
+HTTP_CODE:200
+---
+API: POST /api/auth/register (Admin)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiJhZG1pbjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNiwiZXhwIjoxNzc2NzM0NjE2fQ.EXcbgYmIswCKRsDhW2DlTEU-bjLpo6mpRhR9-CZ3oqxKcURtCdpNL7mmuNlCxJzT","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNiwiZXhwIjoxNzc3MjMxNDE2fQ.yT2d-8kKoOGoYQiWPnQzx0ArFKcnHA39IbMHRHhyEWyvBONG7NvNX3NrmjJaDmZP","email":"admin8748@sarisa.com","firstName":"Admin","role":"ADMIN","userId":7}
+HTTP_CODE:201
+---
+API: POST /api/auth/login (Admin)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiJhZG1pbjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNywiZXhwIjoxNzc2NzM0NjE3fQ.RyA7VXqSzXAHD06yjtjHGW6JAoIc9AC0zjLKJckGAdnqBu09Ckf8xWolHCZKjzpl","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbjg3NDhAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjYxNywiZXhwIjoxNzc3MjMxNDE3fQ.WnnR2OCYI_UGhInmEo7SHEoYLv9pXZBKz8WVC2RJ8gRJv_45xWVJgSzFCPHbrZ5p","email":"admin8748@sarisa.com","firstName":"Admin","role":"ADMIN","userId":7}
+HTTP_CODE:200
+---
+API: POST /api/vehicles
+RESPONSE: {"brand":"Honda","category":"SCOOTER","description":null,"id":4,"imageUrl":null,"location":null,"model":"Activa 6G","registrationNumber":"KA018748","status":"AVAILABLE","year":2023}
+HTTP_CODE:201
+---
+API: POST /api/vehicles/{id}/pricing
+RESPONSE: {"vehicleId":4,"registrationNumber":"KA018748","hourlyRate":50.00,"dailyRate":400.00,"weeklyRate":2500.00}
+HTTP_CODE:200
+---
+API: POST /api/bookings/check-availability
+RESPONSE: {"conflictingBookings":[],"available":true,"message":"Vehicle is available"}
+HTTP_CODE:200
+---
+API: POST /api/bookings
+RESPONSE: {"cancelledAt":null,"completedAt":null,"confirmedAt":null,"endDate":"2026-05-03T18:00:00","id":3,"startDate":"2026-05-01T10:00:00","status":"PENDING","totalAmount":800.00,"userId":6,"vehicleId":4,"vehicleName":null}
+HTTP_CODE:201
+---
+API: PUT /api/bookings/{id}/confirm
+RESPONSE: {"cancelledAt":null,"completedAt":null,"confirmedAt":"2026-04-20T00:53:38.540849","endDate":"2026-05-03T18:00:00","id":3,"startDate":"2026-05-01T10:00:00","status":"CONFIRMED","totalAmount":800.00,"userId":6,"vehicleId":4,"vehicleName":null}
+HTTP_CODE:200
+---
+API: POST /api/vehicles/{id}/maintenance
+RESPONSE: {"error":"Internal Server Error","message":"not-null property references a null or transient value for entity com.wheeler.entity.MaintenanceRecord.scheduledDate","status":500,"timestamp":"2026-04-20T00:53:38.733556"}
+HTTP_CODE:500
+---
+API: PUT /api/vehicles/{id}/maintenance/{recordId}/complete
+RESPONSE: 
+HTTP_CODE:401

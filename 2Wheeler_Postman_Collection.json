@@ -1,0 +1,285 @@
+{
+	"info": {
+		"name": "2Wheeler API Collection - Full",
+		"description": "Comprehensive Postman collection for the Two-Wheeler platform.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"customer@sarisa.com\",\n  \"password\": \"Customer@123\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"phoneNumber\": \"+919876543210\",\n  \"role\": \"CUSTOMER\"\n}"
+						},
+						"url": {"raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"]}
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) { pm.environment.set(\"token\", jsonData.token); }"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@sarisa.com\",\n  \"password\": \"AdminPassword@123\"\n}"
+						},
+						"url": {"raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Users",
+			"item": [
+				{
+					"name": "Get Profile",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/users/profile", "host": ["{{baseUrl}}"], "path": ["api", "users", "profile"]}
+					}
+				},
+				{
+					"name": "Upload Document",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{"key": "documentType", "value": "DRIVING_LICENSE", "type": "text"},
+								{"key": "file", "type": "file", "src": []}
+							]
+						},
+						"url": {"raw": "{{baseUrl}}/api/users/upload-document", "host": ["{{baseUrl}}"], "path": ["api", "users", "upload-document"]}
+					}
+				},
+				{
+					"name": "Get Documents",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/users/documents", "host": ["{{baseUrl}}"], "path": ["api", "users", "documents"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Vehicles",
+			"item": [
+				{
+					"name": "Get All Vehicles",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/vehicles", "host": ["{{baseUrl}}"], "path": ["api", "vehicles"]}
+					}
+				},
+				{
+					"name": "Search Vehicles",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicles/search?category=SCOOTER&status=AVAILABLE",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vehicles", "search"],
+							"query": [
+								{"key": "category", "value": "SCOOTER"},
+								{"key": "status", "value": "AVAILABLE"}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Vehicle (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"registrationNumber\": \"KA01AB1234\",\n  \"brand\": \"Honda\",\n  \"model\": \"Activa 6G\",\n  \"year\": 2023,\n  \"category\": \"SCOOTER\",\n  \"hourlyRate\": 50.00,\n  \"dailyRate\": 400.00,\n  \"weeklyRate\": 2500.00,\n  \"status\": \"AVAILABLE\"\n}"
+						},
+						"url": {"raw": "{{baseUrl}}/api/vehicles", "host": ["{{baseUrl}}"], "path": ["api", "vehicles"]}
+					}
+				},
+				{
+					"name": "Calculate Pricing",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicles/1/pricing?startDate=2026-05-01T10:00:00&endDate=2026-05-03T18:00:00",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vehicles", "1", "pricing"],
+							"query": [
+								{"key": "startDate", "value": "2026-05-01T10:00:00"},
+								{"key": "endDate", "value": "2026-05-03T18:00:00"}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Bookings",
+			"item": [
+				{
+					"name": "Check Availability",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"vehicleId\": 1,\n  \"startDate\": \"2026-05-01T10:00:00\",\n  \"endDate\": \"2026-05-03T18:00:00\"\n}"
+						},
+						"url": {"raw": "{{baseUrl}}/api/bookings/check-availability", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "check-availability"]}
+					}
+				},
+				{
+					"name": "Create Booking",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"vehicleId\": 1,\n  \"startDate\": \"2026-05-01T10:00:00\",\n  \"endDate\": \"2026-05-03T18:00:00\",\n  \"paymentMethod\": \"UPI\"\n}"
+						},
+						"url": {"raw": "{{baseUrl}}/api/bookings", "host": ["{{baseUrl}}"], "path": ["api", "bookings"]}
+					}
+				},
+				{
+					"name": "Get Booking",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/bookings/1", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "1"]}
+					}
+				},
+				{
+					"name": "Get User Bookings",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/bookings/user/1", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "user", "1"]}
+					}
+				},
+				{
+					"name": "Confirm Booking (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/bookings/1/confirm", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "1", "confirm"]}
+					}
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"method": "PUT",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/bookings/1/cancel", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "1", "cancel"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Maintenance",
+			"item": [
+				{
+					"name": "Add Record (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"vehicleId\": 1,\n  \"type\": \"ROUTINE\",\n  \"description\": \"Oil change\",\n  \"cost\": 500.00\n}"
+						},
+						"url": {"raw": "{{baseUrl}}/api/vehicles/1/maintenance", "host": ["{{baseUrl}}"], "path": ["api", "vehicles", "1", "maintenance"]}
+					}
+				},
+				{
+					"name": "Complete Maintenance (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/vehicles/maintenance/1/complete", "host": ["{{baseUrl}}"], "path": ["api", "vehicles", "maintenance", "1", "complete"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Analytics & Notifications",
+			"item": [
+				{
+					"name": "Rental History",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/rental-history?userId=1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "analytics", "rental-history"],
+							"query": [{"key": "userId", "value": "1"}]
+						}
+					}
+				},
+				{
+					"name": "Overdue Bookings (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/analytics/overdue", "host": ["{{baseUrl}}"], "path": ["api", "analytics", "overdue"]}
+					}
+				},
+				{
+					"name": "Get Notifications",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+						"url": {"raw": "{{baseUrl}}/api/notifications/user/1", "host": ["{{baseUrl}}"], "path": ["api", "notifications", "user", "1"]}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		}
+	]
+}

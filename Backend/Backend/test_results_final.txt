@@ -1,0 +1,44 @@
+---
+API: POST /api/auth/register (Customer)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQ1VTVE9NRVIiLCJzdWIiOiJjdXN0b21lcjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MSwiZXhwIjoxNzc2NzM0NzYxfQ.ol_P12Qio5rHR_cgbKYSWW9TUMuoTogbW5ll7WHIRzWemfl0ecPLK7o_LFp9_j7V","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MSwiZXhwIjoxNzc3MjMxNTYxfQ.bfgWZoxrpooeg3B8w-ZxhmFmp6Z0pcaIKArjDzF9qk4qXVbQeNXIlDEvcCHBsXap","email":"customer8574@sarisa.com","firstName":"John","role":"CUSTOMER","userId":8}
+HTTP_CODE:201
+---
+API: POST /api/auth/login (Customer)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQ1VTVE9NRVIiLCJzdWIiOiJjdXN0b21lcjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MiwiZXhwIjoxNzc2NzM0NzYyfQ.iNZTgbMjqN-s5Z-UpRq_YDHd39yPOPxVMgLoIraa910chNhEioekfsdehvCjvqmn","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MiwiZXhwIjoxNzc3MjMxNTYyfQ.QjazniaOv5_PUuE9DCgd9FEPJzBHK1wv5TxwoxkNRzWnYQwIibCvZEBUUoU15Gfh","email":"customer8574@sarisa.com","firstName":"John","role":"CUSTOMER","userId":8}
+HTTP_CODE:200
+---
+API: POST /api/auth/register (Admin)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiJhZG1pbjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MywiZXhwIjoxNzc2NzM0NzYzfQ.X5mXcPl3AOzCyDIVmVlC9mCoOaPVmNptYI-bLq3e-9gVhg1OJRfrK9DIKD0HqAK0","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MywiZXhwIjoxNzc3MjMxNTYzfQ.p-IdUJ9w8dwS4qI76qwT3ko0XwI4ecDJ_0Drz4FLmdB4UKpuSuCVx7vkUWCqnNfA","email":"admin8574@sarisa.com","firstName":"Admin","role":"ADMIN","userId":9}
+HTTP_CODE:201
+---
+API: POST /api/auth/login (Admin)
+RESPONSE: {"token":"eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiJhZG1pbjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MywiZXhwIjoxNzc2NzM0NzYzfQ.X5mXcPl3AOzCyDIVmVlC9mCoOaPVmNptYI-bLq3e-9gVhg1OJRfrK9DIKD0HqAK0","refreshToken":"eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbjg1NzRAc2FyaXNhLmNvbSIsImlhdCI6MTc3NjYyNjc2MywiZXhwIjoxNzc3MjMxNTYzfQ.p-IdUJ9w8dwS4qI76qwT3ko0XwI4ecDJ_0Drz4FLmdB4UKpuSuCVx7vkUWCqnNfA","email":"admin8574@sarisa.com","firstName":"Admin","role":"ADMIN","userId":9}
+HTTP_CODE:200
+---
+API: POST /api/vehicles
+RESPONSE: {"brand":"Honda","category":"SCOOTER","description":null,"id":5,"imageUrl":null,"location":null,"model":"Activa 6G","registrationNumber":"KA018574","status":"AVAILABLE","year":2023}
+HTTP_CODE:201
+---
+API: POST /api/vehicles/{id}/pricing
+RESPONSE: {"vehicleId":5,"registrationNumber":"KA018574","hourlyRate":50.00,"dailyRate":400.00,"weeklyRate":2500.00}
+HTTP_CODE:200
+---
+API: POST /api/bookings
+RESPONSE: {"cancelledAt":null,"completedAt":null,"confirmedAt":null,"endDate":"2026-05-03T18:00:00","id":4,"startDate":"2026-05-01T10:00:00","status":"PENDING","totalAmount":800.00,"userId":8,"vehicleId":5,"vehicleName":null}
+HTTP_CODE:201
+---
+API: PUT /api/bookings/{id}/confirm
+RESPONSE: {"cancelledAt":null,"completedAt":null,"confirmedAt":"2026-04-20T00:56:04.780417","endDate":"2026-05-03T18:00:00","id":4,"startDate":"2026-05-01T10:00:00","status":"CONFIRMED","totalAmount":800.00,"userId":8,"vehicleId":5,"vehicleName":null}
+HTTP_CODE:200
+---
+API: POST /api/vehicles/{id}/maintenance
+RESPONSE: {"completedDate":null,"createdAt":"2026-04-20T00:56:05.041384","createdBy":null,"id":2,"isCompleted":false,"notes":"Routine checkup","scheduledDate":"2026-05-10","type":"ROUTINE_SERVICE","updatedAt":"2026-04-20T00:56:05.041384","updatedBy":null,"vehicleId":5}
+HTTP_CODE:201
+---
+API: PUT /api/vehicles/{id}/maintenance/{recordId}/complete
+RESPONSE: {"completedDate":"2026-04-20","createdAt":"2026-04-20T00:56:05.041384","createdBy":null,"id":2,"isCompleted":true,"notes":"Routine checkup","scheduledDate":"2026-05-10","type":"ROUTINE_SERVICE","updatedAt":"2026-04-20T00:56:05.163526","updatedBy":null,"vehicleId":5}
+HTTP_CODE:200
+---
+API: GET /api/analytics/rental-history
+RESPONSE: {"error":"Internal Server Error","message":"Required request parameter 'userId' for method parameter type Long is present but converted to null","status":500,"timestamp":"2026-04-20T00:56:05.297477"}
+HTTP_CODE:500
