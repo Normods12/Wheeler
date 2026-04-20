@@ -12,4 +12,18 @@ API.interceptors.request.use((config) => {
     return config;
 });
 
+API.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        console.log("API Error:", error.response?.status, error.response?.data);
+        if (error.response?.status === 401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            localStorage.removeItem("refreshToken");
+            window.location.href = "/login";
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default API;

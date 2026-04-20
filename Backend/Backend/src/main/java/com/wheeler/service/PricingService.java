@@ -49,33 +49,41 @@ public class PricingService {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found"));
 
-        PricingRule pricingRule = pricingRuleRepository.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pricing not set for this vehicle"));
+        PricingRule pricingRule = pricingRuleRepository.findByVehicleId(vehicleId).orElse(null);
+        
+        // Default rates if pricing not set
+        BigDecimal hourlyRate = pricingRule != null ? pricingRule.getHourlyRate() : new BigDecimal("50");
+        BigDecimal dailyRate = pricingRule != null ? pricingRule.getDailyRate() : new BigDecimal("300");
+        BigDecimal weeklyRate = pricingRule != null ? pricingRule.getWeeklyRate() : new BigDecimal("1500");
 
         return new PricingResponse(
                 vehicleId,
                 vehicle.getRegistrationNumber(),
-                pricingRule.getHourlyRate(),
-                pricingRule.getDailyRate(),
-                pricingRule.getWeeklyRate());
+                hourlyRate,
+                dailyRate,
+                weeklyRate);
     }
 
     public BigDecimal calculatePrice(Long vehicleId, int hours) {
-        PricingRule pricing = pricingRuleRepository.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pricing not set"));
+        PricingRule pricing = pricingRuleRepository.findByVehicleId(vehicleId).orElse(null);
+        
+        // Default rates if pricing not set
+        BigDecimal hourlyRate = pricing != null ? pricing.getHourlyRate() : new BigDecimal("50");
+        BigDecimal dailyRate = pricing != null ? pricing.getDailyRate() : new BigDecimal("300");
+        BigDecimal weeklyRate = pricing != null ? pricing.getWeeklyRate() : new BigDecimal("1500");
 
         if (hours <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hours must be positive");
         }
 
         if (hours < 24) {
-            return pricing.getHourlyRate().multiply(BigDecimal.valueOf(hours)).setScale(2, RoundingMode.HALF_UP);
+            return hourlyRate.multiply(BigDecimal.valueOf(hours)).setScale(2, RoundingMode.HALF_UP);
         } else if (hours < 168) {
             int days = hours / 24;
-            return pricing.getDailyRate().multiply(BigDecimal.valueOf(days)).setScale(2, RoundingMode.HALF_UP);
+            return dailyRate.multiply(BigDecimal.valueOf(days)).setScale(2, RoundingMode.HALF_UP);
         } else {
             int weeks = hours / 168;
-            return pricing.getWeeklyRate().multiply(BigDecimal.valueOf(weeks)).setScale(2, RoundingMode.HALF_UP);
+            return weeklyRate.multiply(BigDecimal.valueOf(weeks)).setScale(2, RoundingMode.HALF_UP);
         }
     }
 }

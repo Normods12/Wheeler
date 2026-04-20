@@ -71,6 +71,13 @@ public class BookingController {
         return ResponseEntity.ok(bookings);
     }
 
+    @GetMapping("/all")
+    @PreAuthorize("hasAnyRole('ADMIN', 'FLEET_MANAGER')")
+    public ResponseEntity<List<BookingResponse>> getAllBookings() {
+        List<BookingResponse> bookings = bookingService.getAllBookings();
+        return ResponseEntity.ok(bookings);
+    }
+
     @PutMapping("/{id}/extend")
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN', 'FLEET_MANAGER')")
     public ResponseEntity<BookingResponse> extendBooking(
@@ -98,6 +105,13 @@ public class BookingController {
     @PreAuthorize("hasAnyRole('ADMIN', 'FLEET_MANAGER')")
     public ResponseEntity<BookingResponse> confirmBooking(@PathVariable Long id) {
         BookingResponse response = bookingService.confirmBooking(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/activate")
+    @PreAuthorize("hasAnyRole('ADMIN', 'FLEET_MANAGER')")
+    public ResponseEntity<BookingResponse> activateBooking(@PathVariable Long id) {
+        BookingResponse response = bookingService.activateBooking(id);
         return ResponseEntity.ok(response);
     }
 }

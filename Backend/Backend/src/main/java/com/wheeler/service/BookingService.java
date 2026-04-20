@@ -86,6 +86,12 @@ public class BookingService {
                 .collect(Collectors.toList());
     }
 
+    public List<BookingResponse> getAllBookings() {
+        return bookingRepository.findAll().stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public BookingResponse extendBooking(Long bookingId, ExtensionRequest request) {
         Booking booking = bookingRepository.findById(bookingId)
@@ -184,6 +190,21 @@ public class BookingService {
         }
 
         return toResponse(confirmed);
+    }
+
+    @Transactional
+    public BookingResponse activateBooking(Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Booking is not in confirmed state");
+        }
+
+        booking.setStatus(BookingStatus.ACTIVE);
+        Booking activated = bookingRepository.save(booking);
+
+        return toResponse(activated);
     }
 
     private BookingResponse toResponse(Booking booking) {

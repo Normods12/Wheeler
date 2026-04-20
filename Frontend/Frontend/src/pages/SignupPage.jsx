@@ -1,108 +1,126 @@
 import { useState } from "react";
-import { registerUser } from "../services/UserService";
-import { Container, Card, Form, Button, Toast } from "react-bootstrap";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../context/authContext";
 
-export default function Signup() {
+export default function SignupPage() {
+  const navigate = useNavigate();
+  const { register } = useAuth();
 
-  const [user, setUser] = useState({
+  const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     password: ""
   });
 
-  const [toast, setToast] = useState({ show: false, msg: "", type: "success" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const showToast = (msg, type = "success") => {
-    setToast({ show: true, msg, type });
-  };
-
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setUser((prev) => ({
-      ...prev,
-      [name]: value
-    }));
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePassword = (pass) => {
+    if (pass.length < 8) return "Min 8 characters required.";
+    if (!/[A-Z]/.test(pass)) return "At least 1 uppercase letter required.";
+    if (!/[0-9]/.test(pass)) return "At least 1 number required.";
+    return null;
   };
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    setError("");
 
+    if (!validateEmail(formData.email)) {
+      setError("Please enter a valid email.");
+      return;
+    }
+
+    const passError = validatePassword(formData.password);
+    if (passError) {
+      setError(passError);
+      return;
+    }
+
+    setLoading(true);
     try {
-      await registerUser(user);
-
-      showToast("Signup Successful", "success");
-
-      setTimeout(() => {
-        window.location.href = "/login";
-      }, 1500);
-
+      await register(formData);
+      navigate("/login");
     } catch (err) {
-      showToast(err || "Signup Failed", "danger");
+      setError(err || "Signup failed. Try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
   return (
-    <Container className="d-flex justify-content-center mt-5">
-      <Card className="p-4 shadow" style={{ width: "400px" }}>
-        <h3 className="text-center mb-3">Signup</h3>
+    <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
+      <div className="max-w-md w-full space-y-8 p-10 bg-gray-900 rounded-2xl shadow-2xl border border-gray-800 transition-all duration-300">
+        <div>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-white tracking-tight">
+            Join the Fleet
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-400">
+            Create an account to start renting
+          </p>
+        </div>
 
-        <Form onSubmit={handleSignup}>
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/50 text-red-500 px-4 py-3 rounded-lg text-sm">
+            {error}
+          </div>
+        )}
 
-          <Form.Control
-            className="mb-2"
-            placeholder="First Name"
-            name="firstName"
-            onChange={handleChange}
-            required
-          />
-
-          <Form.Control
-            className="mb-2"
-            placeholder="Last Name"
-            name="lastName"
-            onChange={handleChange}
-          />
-
-          <Form.Control
-            className="mb-2"
-            placeholder="Email"
-            type="email"
+        <form className="mt-8 space-y-4" onSubmit={handleSignup}>
+          <div className="grid grid-cols-2 gap-4">
+            <input
+              name="firstName"
+              placeholder="First Name"
+              required
+              className="px-4 py-3 rounded-xl border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-accent outline-none text-sm"
+              onChange={handleChange}
+            />
+            <input
+              name="lastName"
+              placeholder="Last Name"
+              className="px-4 py-3 rounded-xl border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-accent outline-none text-sm"
+              onChange={handleChange}
+            />
+          </div>
+          <input
             name="email"
-            onChange={handleChange}
+            type="email"
+            placeholder="Email Address"
             required
+            className="w-full px-4 py-3 rounded-xl border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-accent outline-none text-sm"
+            onChange={handleChange}
           />
-
-          <Form.Control
-            className="mb-3"
-            placeholder="Password"
-            type="password"
+          <input
             name="password"
-            onChange={handleChange}
+            type="password"
+            placeholder="Password"
             required
+            className="w-full px-4 py-3 rounded-xl border border-gray-700 bg-gray-800 text-white focus:ring-2 focus:ring-accent outline-none text-sm"
+            onChange={handleChange}
           />
 
-          <Button type="submit" className="w-100">
-            Register
-          </Button>
-        </Form>
-      </Card>
+          <button
+            type="submit"
+            disabled={loading}
+            className={`w-full py-3 px-4 font-bold rounded-xl text-black bg-accent hover:bg-yellow-400 transform transition active:scale-95 ${loading ? 'opacity-50' : ''}`}
+          >
+            {loading ? "Creating account..." : "Register Now"}
+          </button>
 
-      {/* Toast */}
-      <Toast
-        show={toast.show}
-        onClose={() => setToast({ ...toast, show: false })}
-        delay={2000}
-        autohide
-        bg={toast.type}
-        style={{ position: "absolute", top: 20, right: 20 }}
-      >
-        <Toast.Body className="text-white">
-          {toast.msg}
-        </Toast.Body>
-      </Toast>
-    </Container>
+          <p className="text-center text-sm text-gray-400 mt-4">
+            Already have an account?{" "}
+            <Link to="/login" className="text-accent hover:underline decoration-2">
+              Sign in
+            </Link>
+          </p>
+        </form>
+      </div>
+    </div>
   );
 }

@@ -5,6 +5,7 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/Backend/Backend-Template/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/Backend/pom.xml" />
       </list>
     </option>
   </component>

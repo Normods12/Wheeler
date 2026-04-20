@@ -1,28 +1,75 @@
 import API from "../api/axios";
 
-// Register user
 export const registerUser = async (userData) => {
   try {
-    const res = await API.post("/register", userData);
+    const res = await API.post("/api/auth/register", userData);
     return res.data;
   } catch (error) {
-    throw error.response?.data || "Registration failed";
+    throw error.response?.data?.message || "Registration failed";
   }
 };
 
-// Login user (returns JWT token)
 export const loginUser = async (credentials) => {
   try {
-    const res = await API.post("/login", credentials);
+    const res = await API.post("/api/auth/login", credentials);
+    const data = res.data;
 
-    const token = res.data;
-
-    if (token && token !== "Fail") {
-      localStorage.setItem("token", token);
+    if (data.token) {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("refreshToken", data.refreshToken);
+      localStorage.setItem("user", JSON.stringify({
+        email: data.email,
+        firstName: data.firstName,
+        role: data.role,
+        userId: data.userId
+      }));
     }
 
-    return token;
+    return data.token;
   } catch (error) {
-    throw error.response?.data || "Login failed";
+    throw error.response?.data?.message || "Login failed";
+  }
+};
+
+export const getProfile = async () => {
+  try {
+    const res = await API.get("/api/users/profile");
+    return res.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to fetch profile";
+  }
+};
+
+export const updateProfile = async (userData) => {
+  try {
+    const res = await API.put("/api/users/profile", userData);
+    return res.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to update profile";
+  }
+};
+
+export const uploadDocument = async (documentType, file, onProgress) => {
+  try {
+    const formData = new FormData();
+    formData.append("documentType", documentType);
+    formData.append("file", file);
+
+    const res = await API.post("/api/users/upload-document", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress: onProgress
+    });
+    return res.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to upload document";
+  }
+};
+
+export const getDocuments = async () => {
+  try {
+    const res = await API.get("/api/users/documents");
+    return res.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to fetch documents";
   }
 };

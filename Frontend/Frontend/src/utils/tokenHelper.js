@@ -1,4 +1,6 @@
 const TOKEN_KEY = "token";
+const REFRESH_TOKEN_KEY = "refreshToken";
+const USER_KEY = "user";
 
 // save token
 export const setToken = (token) => {
@@ -13,4 +15,6 @@ export const getToken = () => {
 // remove token
 export const removeToken = () => {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
 };

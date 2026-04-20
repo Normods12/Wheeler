@@ -1,28 +1,47 @@
-import { useState } from "react";
+import { useState, useEffect, createContext } from "react";
 import { AuthContext } from "./authContext";
-import { getUser, getRole, logout as logoutUtil } from "../utils/authUtil";
-import { getToken } from "../utils/tokenHelper.js";
+import { loginUser, registerUser } from "../services/UserService";
+import { getToken, removeToken } from "../utils/tokenHelper.js";
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [role, setRole] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const [user, setUser] = useState(getUser());
-  const [role, setRole] = useState(getRole());
-  const [isAuthenticated, setIsAuthenticated] = useState(!!getToken());
+  useEffect(() => {
+    const token = getToken();
+    if (token) {
+      const userData = localStorage.getItem("user");
+      if (userData) {
+        const parsed = JSON.parse(userData);
+        setUser(parsed);
+        setRole(parsed.role);
+        setIsAuthenticated(true);
+      }
+    }
+    setLoading(false);
+  }, []);
 
-  const login = () => {
-    const userData = getUser();
+  const login = async (credentials) => {
+    const token = await loginUser(credentials);
+    if (token) {
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+      setUser(userData);
+      setRole(userData.role);
+      setIsAuthenticated(true);
+      return token;
+    }
+    throw new Error("Login failed");
+  };
 
-    console.log("LOGIN USER DATA:", userData);
-
-    if (!userData) return;
-
-    setUser(userData);
-    setRole(userData.role);
-    setIsAuthenticated(true);
+  const register = async (userData) => {
+    const result = await registerUser(userData);
+    return result;
   };
 
   const logout = () => {
-    logoutUtil();
+    removeToken();
     setUser(null);
     setRole(null);
     setIsAuthenticated(false);
@@ -34,11 +53,15 @@ export const AuthProvider = ({ children }) => {
         user,
         role,
         isAuthenticated,
+        loading,
         login,
-        logout
+        logout,
+        register
       }}
     >
       {children}
     </AuthContext.Provider>
   );
 };
+
+export default AuthContext;

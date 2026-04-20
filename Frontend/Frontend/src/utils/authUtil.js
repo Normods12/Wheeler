@@ -56,5 +56,4 @@ export const isAuthenticated = () => {
 // Logout
 export const logout = () => {
   removeToken();
-  localStorage.removeItem(USER_KEY);
 };

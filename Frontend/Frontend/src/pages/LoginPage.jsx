@@ -1,104 +1,99 @@
-import { useState } from "react";
-import { loginUser } from "../services/UserService";
-import { jwtDecode } from "jwt-decode";
-import { Container, Card, Form, Button, Toast } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useState, useContext } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../context/authContext";
 
-export default function Login() {
+export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const [credentials, setCredentials] = useState({
-    email: "",
-    password: ""
-  });
+  const [credentials, setCredentials] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [toast, setToast] = useState({ show: false, msg: "", type: "success" });
-
-  const showToast = (msg, type = "success") => {
-    setToast({ show: true, msg, type });
-  };
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
 
+    if (!validateEmail(credentials.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setLoading(true);
     try {
-      const token = await loginUser(credentials);
-
-      if (!token || token === "Fail") {
-        showToast("Invalid Credentials", "danger");
-        return;
-      }
-
-      // Decode JWT (email + role)
-      const decoded = jwtDecode(token);
-
-      localStorage.setItem("token", token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          email: decoded.sub,
-          role: decoded.role
-        })
-      );
-
-      showToast("Login Successful ", "success");
-
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1500);
-
+      await login(credentials);
+      navigate("/dashboard");
     } catch (err) {
-      showToast(err || "Login Failed", "danger"
-        
-      );
+      setError(err || "Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <Container className="d-flex justify-content-center mt-5">
-      <Card className="p-4 shadow" style={{ width: "400px" }}>
-        <h3 className="text-center mb-3">Login</h3>
+    <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
+      <div className="max-w-md w-full space-y-8 p-10 bg-gray-900 rounded-2xl shadow-2xl border border-gray-800 transition-all duration-300 hover:shadow-accent/10">
+        <div>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-white tracking-tight">
+            Welcome Back
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-400">
+            Login to access your rental dashboard
+          </p>
+        </div>
 
-        <Form onSubmit={handleLogin}>
-          <Form.Control
-            className="mb-2"
-            placeholder="Email"
-            type="email"
-            onChange={(e) =>
-              setCredentials({ ...credentials, email: e.target.value })
-            }
-            required
-          />
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/50 text-red-500 px-4 py-3 rounded-lg text-sm animate-pulse">
+            {error}
+          </div>
+        )}
 
-          <Form.Control
-            className="mb-3"
-            placeholder="Password"
-            type="password"
-            onChange={(e) =>
-              setCredentials({ ...credentials, password: e.target.value })
-            }
-            required
-          />
+        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
+          <div className="rounded-md shadow-sm -space-y-px">
+            <div>
+              <input
+                type="email"
+                required
+                className="appearance-none rounded-t-xl relative block w-full px-4 py-3 border border-gray-700 bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all sm:text-sm"
+                placeholder="Email address"
+                value={credentials.email}
+                onChange={(e) => setCredentials({ ...credentials, email: e.target.value })}
+              />
+            </div>
+            <div>
+              <input
+                type="password"
+                required
+                className="appearance-none rounded-b-xl relative block w-full px-4 py-3 border border-gray-700 bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all sm:text-sm"
+                placeholder="Password"
+                value={credentials.password}
+                onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
+              />
+            </div>
+          </div>
 
-          <Button type="submit" className="w-100">
-            Login
-          </Button>
-        </Form>
-      </Card>
+          <div>
+            <button
+              type="submit"
+              disabled={loading}
+              className={`group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-xl text-black bg-accent hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent transition-all transform active:scale-95 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              {loading ? "Signing in..." : "Sign in"}
+            </button>
+          </div>
 
-      {/* Toast */}
-      <Toast
-        show={toast.show}
-        onClose={() => setToast({ ...toast, show: false })}
-        delay={2000}
-        autohide
-        bg={toast.type}
-        style={{ position: "absolute", top: 20, right: 20 }}
-      >
-        <Toast.Body className="text-white">
-          {toast.msg}
-        </Toast.Body>
-      </Toast>
-    </Container>
+          <div className="text-center">
+            <p className="text-sm text-gray-400">
+              Don't have an account?{" "}
+              <Link to="/signup" className="font-medium text-accent hover:underline decoration-2">
+                Sign up for free
+              </Link>
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
